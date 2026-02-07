@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NovaGrid — Futuristic Landing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#06070a;
+            --neon:#00f0ff;
+            --accent:#7c4dff;
+            --glass: rgba(255,255,255,0.04);
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: radial-gradient(1200px 600px at 10% 10%, rgba(124,77,255,0.06), transparent 8%),
+                                    radial-gradient(1000px 500px at 90% 90%, rgba(0,240,255,0.03), transparent 8%),
+                                    var(--bg);
+            color:#dbe7ff;
+            -webkit-font-smoothing:antialiased;
+            overflow:hidden;
+        }
+
+        /* canvas covers entire background */
+        canvas#starfield{
+            position:fixed;
+            inset:0;
+            display:block;
+            z-index:0;
+        }
+
+        .wrap{
+            position:relative;
+            z-index:2;
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:48px;
+        }
+
+        .card{
+            width:100%;
+            max-width:980px;
+            background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border:1px solid rgba(255,255,255,0.04);
+            border-radius:16px;
+            padding:48px;
+            backdrop-filter: blur(8px) saturate(120%);
+            box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+            display:grid;
+            grid-template-columns: 1fr 420px;
+            gap:28px;
+            align-items:center;
+        }
+
+        .hero{
+            padding:12px 8px;
+        }
+
+        h1{
+            margin:0 0 12px 0;
+            font-family: 'Orbitron', sans-serif;
+            font-weight:700;
+            font-size: clamp(28px, 6vw, 48px);
+            letter-spacing:1px;
+            color:transparent;
+            background:linear-gradient(90deg, var(--neon), var(--accent));
+            -webkit-background-clip:text;
+            background-clip:text;
+            text-shadow: 0 6px 30px rgba(0,240,255,0.06), 0 0 18px rgba(124,77,255,0.04);
+        }
+
+        p.lead{
+            margin:0 0 20px 0;
+            color:rgba(219,231,255,0.9);
+            font-size:clamp(14px,2.5vw,16px);
+            line-height:1.6;
+            opacity:0.95;
+        }
+
+        .controls{
+            display:flex;
+            gap:12px;
+            align-items:center;
+        }
+
+        .btn{
+            appearance:none;
+            border:0;
+            padding:12px 18px;
+            border-radius:12px;
+            background:linear-gradient(90deg, rgba(0,240,255,0.12), rgba(124,77,255,0.12));
+            color:var(--neon);
+            font-weight:600;
+            cursor:pointer;
+            box-shadow: 0 6px 30px rgba(0,240,255,0.03), inset 0 -1px 0 rgba(255,255,255,0.02);
+            transition:transform .18s ease, box-shadow .18s ease;
+            backdrop-filter:blur(4px);
+        }
+        .btn:hover{ transform:translateY(-4px); box-shadow: 0 18px 40px rgba(124,77,255,0.06); }
+
+        .panel{
+            padding:18px;
+            border-radius:12px;
+            background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0));
+            border:1px solid rgba(255,255,255,0.03);
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+            align-items:center;
+            text-align:center;
+        }
+
+        .panel h3{
+            margin:6px 0 0 0;
+            font-family:'Orbitron',sans-serif;
+            font-weight:700;
+            font-size:16px;
+            color:var(--neon);
+        }
+        .panel p{ margin:0; color:rgba(219,231,255,0.8); font-size:13px; }
+
+        .badge{
+            padding:8px 12px;
+            border-radius:999px;
+            background:linear-gradient(90deg, rgba(0,240,255,0.06), rgba(124,77,255,0.06));
+            color:var(--neon);
+            font-weight:600;
+            font-size:13px;
+            border:1px solid rgba(0,240,255,0.06);
+        }
+
+        footer{
+            margin-top:28px;
+            font-size:12px;
+            color:rgba(219,231,255,0.55);
+            display:flex;
+            gap:10px;
+            align-items:center;
+            justify-content:flex-start;
+        }
+
+        /* subtle animated grid overlay */
+        .grid-overlay{
+            pointer-events:none;
+            position:fixed;
+            inset:0;
+            z-index:1;
+            background-image:
+                linear-gradient(rgba(124,77,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.02) 1px, transparent 1px);
+            background-size: 160px 160px, 160px 160px;
+            mix-blend-mode:overlay;
+            opacity:0.9;
+            transform:translateZ(0);
+            animation: drift 20s linear infinite;
+            filter:blur(6px);
+        }
+        @keyframes drift{
+            from{ transform:translateY(0) translateX(0) }
+            to{ transform:translateY(-60px) translateX(40px) }
+        }
+
+        @media (max-width:880px){
+            .card{ grid-template-columns: 1fr; }
+            .panel{ order:-1; }
+        }
+
+    </style>
+</head>
+<body>
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <div class="grid-overlay" aria-hidden="true"></div>
+
+    <main class="wrap" role="main">
+        <section class="card" aria-labelledby="hero-title">
+            <div class="hero">
+                <span class="badge">ALPHA · 2077</span>
+                <h1 id="hero-title">NovaGrid</h1>
+                <p class="lead">A minimal futuristic landing — luminous UI, drifting grid and reactive starfield. Built for exploration and quick prototyping.</p>
+                <div class="controls" role="region" aria-label="primary actions">
+                    <button class="btn" onclick="explore()">Launch</button>
+                    <button class="btn" onclick="toggleStars()">Stars: On</button>
+                </div>
+
+                <footer>
+                    <span>Connected · </span>
+                    <span style="opacity:.8">Latency: 12ms</span>
+                </footer>
+            </div>
+
+            <aside class="panel" aria-labelledby="panel-title">
+                <div style="width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,var(--neon),var(--accent));box-shadow:0 10px 30px rgba(0,240,255,0.12);"></div>
+                <h3 id="panel-title">Interface</h3>
+                <p>Glass surfaces, neon accents and smooth motion. Tap Launch to open the grid.</p>
+            </aside>
+        </section>
+    </main>
+
+    <script>
+        // Starfield canvas with interactive parallax
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let w=0,h=0, stars=[], anim=true;
+        function resize(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; initStars(); }
+        window.addEventListener('resize', resize, {passive:true});
+
+        function rand(min,max){ return Math.random()*(max-min)+min; }
+        function initStars(){
+            const count = Math.round((w*h)/7000); // density
+            stars = new Array(count).fill().map(() => ({
+                x: Math.random()*w,
+                y: Math.random()*h,
+                z: rand(0.2,1),
+                r: rand(0.4,1.8),
+                vx: rand(-0.02,0.02),
+                vy: rand(-0.02,0.02)
+            }));
+        }
+
+        let mx = w/2, my = h/2;
+        window.addEventListener('mousemove', (e)=>{ mx = e.clientX; my = e.clientY; });
+
+        function draw(){
+            ctx.clearRect(0,0,w,h);
+            // soft glow background
+            const grad = ctx.createLinearGradient(0,0,w,h);
+            grad.addColorStop(0, 'rgba(4,6,12,0.4)');
+            grad.addColorStop(1, 'rgba(2,4,8,0.6)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0,w,h);
+
+            // draw stars
+            for (let s of stars){
+                // parallax based on mouse
+                const px = (mx - w/2) * 0.0008 * s.z;
+                const py = (my - h/2) * 0.0008 * s.z;
+                s.x += s.vx + px * 0.6;
+                s.y += s.vy + py * 0.6;
+                if (s.x < -10) s.x = w + 10;
+                if (s.x > w+10) s.x = -10;
+                if (s.y < -10) s.y = h + 10;
+                if (s.y > h+10) s.y = -10;
+
+                const alpha = 0.45 + 0.55*(s.z);
+                ctx.beginPath();
+                ctx.fillStyle = 'rgba(180,240,255,'+alpha+')';
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            // occasional connecting lines (sparse)
+            ctx.beginPath();
+            for (let i=0;i<stars.length;i+=8){
+                const a = stars[i];
+                const b = stars[(i+7)%stars.length];
+                const dx = a.x - b.x, dy = a.y - b.y;
+                const d = Math.hypot(dx,dy);
+                if (d < 320){
+                    ctx.moveTo(a.x,a.y);
+                    ctx.lineTo(b.x,b.y);
+                }
+            }
+            ctx.strokeStyle = 'rgba(0,240,255,0.03)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            if (anim) requestAnimationFrame(draw);
+        }
+
+        // controls
+        function toggleStars(){
+            anim = !anim;
+            const btns = document.querySelectorAll('.btn');
+            btns[1].textContent = 'Stars: ' + (anim ? 'On' : 'Off');
+            if (anim) { resize(); draw(); } else ctx.clearRect(0,0,w,h);
+        }
+        function explore(){
+            // small interaction: pulse grid overlay
+            const g = document.querySelector('.grid-overlay');
+            g.animate([{filter:'blur(6px)',opacity:0.9,transform:'translateY(0)'},{filter:'blur(1px)',opacity:1,transform:'translateY(-30px)'}],{duration:700, easing:'ease-out'});
+        }
+
+        // init
+        resize();
+        draw();
+    </script>
+</body>
+</html>
